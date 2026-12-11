@@ -29,28 +29,10 @@ jobs:
         with:
           enablement: true
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: 物盡其用前端/package-lock.json
-
-      - name: Install website dependencies
-        run: npm ci
-        working-directory: 物盡其用前端
-
-      - name: Build website
-        run: npm run build
-        working-directory: 物盡其用前端
-
       - name: Prepare static site
         run: |
           mkdir -p _site
           cp index.html firebase-init.js ai-assistant.js _site/
-          mkdir -p _site/marketplace/dist
-          cp 物盡其用前端/index.html 物盡其用前端/styles.css 物盡其用前端/theme.css 物盡其用前端/favicon.svg _site/marketplace/
-          cp -R 物盡其用前端/dist/. _site/marketplace/dist/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
