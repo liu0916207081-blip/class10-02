@@ -34967,7 +34967,10 @@ function render() {
     const views = [...nav.querySelectorAll("[data-view]")];
     const index = views.findIndex((n) => n.dataset.view === view);
     nav.classList.toggle("has-active", index >= 0);
-    if (index >= 0) nav.style.setProperty("--active-nav-index", index);
+    if (index >= 0) {
+      nav.style.setProperty("--active-nav-left", `${views[index].offsetLeft}px`);
+      nav.style.setProperty("--active-nav-width", `${views[index].offsetWidth}px`);
+    }
   });
   if (view === "explore") root.innerHTML = exploreView(s, exploreFilters);
   if (view === "communities") root.innerHTML = communityView(s, selectedCommunityId);
@@ -34980,6 +34983,13 @@ function render() {
     if (box) box.scrollTop = box.scrollHeight;
   }
 }
+window.addEventListener("resize", () => document.querySelectorAll(".main-nav,.mobile-nav").forEach((nav) => {
+  const active = nav.querySelector("[data-view].active");
+  if (active) {
+    nav.style.setProperty("--active-nav-left", `${active.offsetLeft}px`);
+    nav.style.setProperty("--active-nav-width", `${active.offsetWidth}px`);
+  }
+}), { passive: true });
 function go(next, keepConversation = false) {
   if (next === "messages" && view !== "messages" && !keepConversation) selectedConversation = "";
   view = next;
