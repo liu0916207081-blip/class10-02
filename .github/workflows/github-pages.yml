@@ -29,10 +29,11 @@ jobs:
         with:
           enablement: true
 
-      - name: Prepare static site
+      - name: Prepare item sharing site
         run: |
           mkdir -p _site
-          cp index.html firebase-init.js ai-assistant.js _site/
+          cp "物盡其用前端/index.html" "物盡其用前端/styles.css" "物盡其用前端/theme.css" "物盡其用前端/favicon.svg" _site/
+          cp -R "物盡其用前端/dist" _site/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
