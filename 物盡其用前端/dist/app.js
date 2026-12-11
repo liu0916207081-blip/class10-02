@@ -34717,14 +34717,21 @@ function exploreView(state2, filters = {}) {
   const chosen = communities.find((x2) => x2.id === filters.community);
   return `${pageHeading("\u793E\u7FA4\u5FAA\u74B0\u5E02\u96C6", "\u8B93\u597D\u7269\uFF0C<em>\u7E7C\u7E8C\u88AB\u9700\u8981\u3002</em>", "\u5728\u719F\u6089\u7684\u6821\u5712\u8207\u793E\u5340\u88E1\uFF0C\u627E\u5230\u4E0B\u4E00\u4EF6\u503C\u5F97\u73CD\u60DC\u7684\u65E5\u5E38\u3002", `<button class="primary-button" data-action="new-listing"><span>\uFF0B</span><span class="desktop-only">\u520A\u767B\u4E00\u4EF6\u597D\u7269</span><span class="mobile-only">\u520A\u767B</span></button>`)}<section class="hero-banner"><div class="hero-copy"><div class="eyebrow">GOOD THINGS, AGAIN</div><h2>${chosen ? escapeHtml(chosen.name) : "\u6BCF\u4E00\u6B21\u5206\u4EAB\uFF0C\u90FD\u662F\u65B0\u7684\u958B\u59CB\u3002"}</h2><p>${chosen ? escapeHtml(chosen.description) : "\u5F9E\u8D08\u9001\u3001\u4EA4\u63DB\u5230\u501F\u7528\uFF0C\u8B93\u751F\u6D3B\u7269\u54C1\u5728\u793E\u7FA4\u88E1\u5FAA\u74B0\u3002"}</p></div><div class="hero-art" aria-hidden="true">${chosen?.icon || "\u2667"}</div></section><div class="explore-toolbar"><label class="search-box"><span>\u2315</span><input id="listingSearch" type="search" placeholder="\u641C\u5C0B\u7269\u54C1\u540D\u7A31\u6216\u63CF\u8FF0" value="${escapeHtml(filters.query || "")}" aria-label="\u641C\u5C0B\u7269\u54C1\u540D\u7A31\u6216\u63CF\u8FF0"></label><label class="filter-select"><span>\u25C9</span><select id="communityFilter" aria-label="\u4F9D\u793E\u7FA4\u7BE9\u9078"><option value="all">\u6240\u6709\u793E\u7FA4</option>${communities.map((c) => `<option value="${c.id}" ${filters.community === c.id ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}</select></label><label class="filter-select"><span>\u25A6</span><select id="categoryFilter" aria-label="\u4F9D\u5206\u985E\u7BE9\u9078"><option value="all">\u6240\u6709\u5206\u985E</option>${cats.map((c) => `<option ${filters.category === c ? "selected" : ""} value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}</select></label><label class="filter-select"><span>\u2195</span><select id="statusFilter" aria-label="\u4F9D\u72C0\u614B\u7BE9\u9078"><option value="all">\u6240\u6709\u72C0\u614B</option>${["available", "reserved", "completed", "cancelled"].map((s) => `<option value="${s}" ${filters.status === s ? "selected" : ""}>${statusLabel[s]}</option>`).join("")}</select></label></div><div class="filter-row"><div class="chip-row" role="group" aria-label="\u4EA4\u6D41\u65B9\u5F0F\u7BE9\u9078">${[["all", "\u5168\u90E8\u65B9\u5F0F"], ["give", "\u514D\u8CBB\u8D08\u9001"], ["exchange", "\u4EA4\u63DB\u597D\u7269"], ["sale", "\u4F4E\u50F9\u8B93\u51FA"], ["loan", "\u501F\u51FA"]].map(([v2, l2]) => `<button class="filter-chip ${(filters.type || "all") === v2 ? "active" : ""}" data-action="type-filter" data-value="${v2}">${l2}</button>`).join("")}</div><span class="result-count">\u627E\u5230 ${items.length} \u4EF6\u7269\u54C1</span></div><div class="listing-grid">${items.length ? items.map((x2) => listingCard(x2, state2)).join("") : empty("\u2315", "\u6C92\u6709\u627E\u5230\u7B26\u5408\u7684\u7269\u54C1", "\u8ABF\u6574\u641C\u5C0B\u689D\u4EF6\u6216\u770B\u770B\u5176\u4ED6\u793E\u7FA4\u3002")}</div><div class="pagination-note">\u76EE\u524D\u986F\u793A\u5168\u90E8 ${items.length} \u7B46\u6A21\u64EC\u520A\u767B</div>`;
 }
-function communityView(state2) {
-  const mine = state2.communities.filter((c) => c.members.includes(state2.user.id));
-  const available = state2.communities.filter((c) => !c.members.includes(state2.user.id));
-  return `${pageHeading("COMMUNITY SPACE", "\u627E\u5230\u4F60\u7684<em>\u751F\u6D3B\u540C\u597D\u3002</em>", "\u52A0\u5165\u591A\u500B\u793E\u7FA4\uFF0C\u8B93\u7269\u54C1\u5728\u66F4\u8FD1\u7684\u5730\u65B9\u6301\u7E8C\u6D41\u52D5\u3002", `<button class="primary-button" data-action="create-community">\uFF0B \u5EFA\u7ACB\u793E\u7FA4</button>`)}<div class="section-title"><h2>\u6211\u7684\u793E\u7FA4</h2><small>\u52A0\u5165\u5373\u523B\u751F\u6548 \xB7 ${mine.length} \u500B\u793E\u7FA4</small></div><div class="community-grid">${mine.map((c) => communityCard(c, state2, true)).join("") || empty("\u25C9", "\u9084\u6C92\u6709\u52A0\u5165\u793E\u7FA4", "\u5EFA\u7ACB\u6216\u52A0\u5165\u4E00\u500B\u793E\u7FA4\uFF0C\u958B\u59CB\u5206\u4EAB\u7269\u54C1\u3002")}</div><div class="section-title"><h2>\u63A2\u7D22\u5176\u4ED6\u793E\u7FA4</h2><small>${available.length} \u500B\u53EF\u52A0\u5165</small></div><div class="community-grid">${available.map((c) => communityCard(c, state2, false)).join("") || `<div class="notice">\u76EE\u524D\u5DF2\u52A0\u5165\u6240\u6709\u5C55\u793A\u793E\u7FA4\u3002</div>`}</div>`;
+function communityView(state2, selectedCommunityId2 = "") {
+  const mine = state2.communities.filter((community) => community.members.includes(state2.user.id));
+  const available = state2.communities.filter((community) => !community.members.includes(state2.user.id));
+  const selectedCommunity = state2.communities.find((community) => community.id === selectedCommunityId2);
+  const types = [["give", "\u514D\u8CBB\u8D08\u9001"], ["exchange", "\u4EA4\u63DB\u597D\u7269"], ["sale", "\u4F4E\u50F9\u8B93\u51FA"], ["loan", "\u501F\u51FA"]];
+  const communityListings = selectedCommunity ? state2.listings.filter((item) => item.communityId === selectedCommunity.id && item.status !== "draft") : [];
+  const listingSections = selectedCommunity ? `<section class="community-listings panel-card" id="communityListings" aria-labelledby="communityListingsTitle"><div class="community-listings-head"><div><div class="eyebrow">COMMUNITY LISTINGS</div><h2 id="communityListingsTitle">${escapeHtml(selectedCommunity.name)} \u7684\u520A\u767B\u7269\u54C1</h2><p>\u4F9D\u4EA4\u6D41\u65B9\u5F0F\u700F\u89BD\u9019\u500B\u793E\u7FA4\u5206\u4EAB\u7684\u597D\u7269\u3002</p></div><button class="secondary-button" type="button" data-action="close-community-listings">\u6536\u5408</button></div><div class="community-listing-groups">${types.map(([type, label]) => {
+    const items = communityListings.filter((item) => item.offerType === type);
+    return `<section class="community-listing-group"><div class="community-listing-group-heading"><h3>${label}</h3><span>${items.length} \u4EF6</span></div><div class="listing-grid">${items.length ? items.map((item) => listingCard(item, state2)).join("") : empty("\u25B1", `\u5C1A\u7121${label}\u7269\u54C1`, `\u9019\u500B\u793E\u7FA4\u76EE\u524D\u6C92\u6709${label}\u520A\u767B\u3002`)}</div></section>`;
+  }).join("")}</div></section>` : "";
+  return `${pageHeading("COMMUNITY SPACE", "\u627E\u5230\u4F60\u7684<em>\u751F\u6D3B\u540C\u597D\u3002</em>", "\u52A0\u5165\u591A\u500B\u793E\u7FA4\uFF0C\u8B93\u7269\u54C1\u5728\u66F4\u8FD1\u7684\u5730\u65B9\u6301\u7E8C\u6D41\u52D5\u3002", `<button class="primary-button" data-action="create-community">\uFF0B \u5EFA\u7ACB\u793E\u7FA4</button>`)}<div class="section-title"><h2>\u6211\u7684\u793E\u7FA4</h2><small>\u52A0\u5165\u5373\u523B\u751F\u6548 \xB7 ${mine.length} \u500B\u793E\u7FA4</small></div><div class="community-grid">${mine.map((community) => communityCard(community, state2, true, community.id === selectedCommunityId2)).join("") || empty("\u25C9", "\u9084\u6C92\u6709\u52A0\u5165\u793E\u7FA4", "\u5EFA\u7ACB\u6216\u52A0\u5165\u4E00\u500B\u793E\u7FA4\uFF0C\u958B\u59CB\u5206\u4EAB\u7269\u54C1\u3002")}</div><div class="section-title"><h2>\u63A2\u7D22\u5176\u4ED6\u793E\u7FA4</h2><small>${available.length} \u500B\u53EF\u52A0\u5165</small></div><div class="community-grid">${available.map((community) => communityCard(community, state2, false, community.id === selectedCommunityId2)).join("") || `<div class="notice">\u76EE\u524D\u5DF2\u52A0\u5165\u6240\u6709\u5C55\u793A\u793E\u7FA4\u3002</div>`}</div>${listingSections}`;
 }
-function communityCard(c, state2, joined) {
-  const owner = c.createdBy === state2.user.id;
-  return `<article class="community-card"><div class="community-banner"><span>${c.icon || "\u{1F331}"}</span><span style="margin-left:auto;font-size:10px;color:#8a968b">${c.location ? escapeHtml(c.location) : "\u751F\u6D3B\u4EA4\u6D41"}</span></div><h3>${escapeHtml(c.name)}</h3><p>${escapeHtml(c.description || "\u793E\u7FA4\u6210\u54E1\u4E00\u8D77\u5206\u4EAB\u751F\u6D3B\u597D\u7269\u3002")}</p><div class="community-card-foot"><span class="member-count">${c.members.length} \u4F4D\u6210\u54E1 \xB7 ${c.categories.length} \u500B\u5206\u985E</span><div class="inline-actions">${owner ? `<button class="text-button" data-action="manage-community" data-id="${c.id}">\u7BA1\u7406</button>` : ""}${joined ? owner ? "" : `<button class="secondary-button" data-action="leave-community" data-id="${c.id}">\u96E2\u958B</button>` : `<button class="soft-button" data-action="join-community" data-id="${c.id}">\u7ACB\u5373\u52A0\u5165</button>`}</div></div></article>`;
+function communityCard(community, state2, joined, selected = false) {
+  const owner = community.createdBy === state2.user.id;
+  return `<article class="community-card ${selected ? "selected" : ""}"><div class="community-card-main" role="button" tabindex="0" data-action="open-community-listings" data-id="${escapeHtml(community.id)}" aria-label="\u67E5\u770B${escapeHtml(community.name)}\u7684\u520A\u767B\u7269\u54C1" aria-expanded="${selected}"><div class="community-banner"><span>${community.icon || "\u{1F331}"}</span><span class="community-location">${community.location ? escapeHtml(community.location) : "\u751F\u6D3B\u4EA4\u6D41"}</span></div><h3>${escapeHtml(community.name)}</h3><p>${escapeHtml(community.description || "\u793E\u7FA4\u6210\u54E1\u4E00\u8D77\u5206\u4EAB\u751F\u6D3B\u597D\u7269\u3002")}</p><span class="community-open-hint">\u67E5\u770B\u793E\u7FA4\u520A\u767B <span aria-hidden="true">\u2192</span></span></div><div class="community-card-foot"><span class="member-count">${community.members.length} \u4F4D\u6210\u54E1 \xB7 ${community.categories.length} \u500B\u5206\u985E</span><div class="inline-actions">${owner ? `<button class="text-button" data-action="manage-community" data-id="${escapeHtml(community.id)}">\u7BA1\u7406</button>` : ""}${joined ? owner ? "" : `<button class="secondary-button" data-action="leave-community" data-id="${escapeHtml(community.id)}">\u96E2\u958B</button>` : `<button class="soft-button" data-action="join-community" data-id="${escapeHtml(community.id)}">\u7ACB\u5373\u52A0\u5165</button>`}</div></div></article>`;
 }
 function myListingsView(state2, filter = "all") {
   const rows = state2.listings.filter((x2) => x2.ownerId === state2.user.id).sort((a, b2) => b2.createdAt.localeCompare(a.createdAt)).filter((x2) => filter === "all" || x2.status === filter);
@@ -34884,6 +34891,7 @@ var exploreFilters = { community: "all", category: "all", status: "all", type: "
 var listingTab = "all";
 var loanTab = "active";
 var selectedConversation = "";
+var selectedCommunityId = "";
 var pendingPhoto = "";
 var toastTimer;
 var state = () => {
@@ -34951,7 +34959,7 @@ function render() {
   document.querySelector("#crumbCurrent").textContent = titles[view];
   document.querySelectorAll(".nav-item[data-view],.mobile-nav [data-view]").forEach((n) => n.classList.toggle("active", n.dataset.view === view));
   if (view === "explore") root.innerHTML = exploreView(s, exploreFilters);
-  if (view === "communities") root.innerHTML = communityView(s);
+  if (view === "communities") root.innerHTML = communityView(s, selectedCommunityId);
   if (view === "myListings") root.innerHTML = myListingsView(s, listingTab);
   if (view === "loans") root.innerHTML = loansView(s, loanTab);
   if (view === "messages") root.innerHTML = messagesView(s, selectedConversation);
@@ -35324,6 +35332,16 @@ async function perform(action, el) {
         loanTab = el.dataset.value;
         render();
         break;
+      case "open-community-listings":
+        selectedCommunityId = id;
+        render();
+        document.querySelector("#communityListings")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        break;
+      case "close-community-listings":
+        selectedCommunityId = "";
+        render();
+        document.querySelector(".community-grid")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        break;
       case "view":
         go(el.dataset.view);
         break;
@@ -35343,9 +35361,13 @@ document.addEventListener("click", (e2) => {
   if (action) perform(action.dataset.action, action);
 });
 document.addEventListener("keydown", (e2) => {
-  if ((e2.key === "Enter" || e2.key === " ") && e2.target.matches(".listing-card")) {
+  if (e2.key !== "Enter" && e2.key !== " ") return;
+  if (e2.target.matches(".listing-card")) {
     e2.preventDefault();
     detailDialog(e2.target.dataset.id);
+  } else if (e2.target.matches(".community-card-main")) {
+    e2.preventDefault();
+    perform("open-community-listings", e2.target);
   }
 });
 document.addEventListener("input", (e2) => {
