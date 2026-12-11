@@ -784,3 +784,63 @@ body { font-size: 15px; }
   .listing-art::before, .listing-art::after, .community-banner::before, .community-banner::after, .listing-row::before { animation: none; }
   .listing-card, .community-card, .listing-row { transition: none; }
 }
+
+
+/* Make community and item names, prices, and loan return dates easy to scan. */
+.community-card h3 { font-size: 18px; line-height: 1.35; }
+.community-shortcut { font-size: 13px; }
+.listing-title, .row-main > b, .loan-title, .detail-copy h3 { font-size: 17px; line-height: 1.4; }
+.listing-price, .row-sub { font-size: 15px; }
+.detail-price { font-size: 18px; }
+.member-chip { font-size: 12px; }
+.chat-head small { font-size: 14px; }
+.loan-return-mark {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.loan-return-mark > b {
+  display: inline-grid;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fce8e6;
+  color: #b42318;
+  font-size: 11px;
+  line-height: 1;
+}
+.listing-art { position: relative; }
+.listing-art > .loan-return-mark {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  z-index: 2;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 2px 8px rgba(28, 35, 30, .12);
+}
+.loan-return-mark.inline { margin: 5px 0; }
+.loan-due-date { display: flex; align-items: center; min-height: 43px; }
+.row-main > .loan-return-mark { display: flex; }
+
+@media (max-width: 620px) {
+  .community-card h3 { font-size: 18px; }
+  .community-shortcut { font-size: 12px; }
+  .listing-title, .row-main > b, .loan-title, .detail-copy h3 { font-size: 15px; }
+  .listing-price, .row-sub { font-size: 14px; }
+  .detail-price { font-size: 16px; }
+  .member-chip { font-size: 11px; }
+  .chat-head small { font-size: 13px; }
+  .loan-return-mark { font-size: 11px; }
+  .loan-return-mark > b { width: 15px; height: 15px; flex-basis: 15px; }
+}
