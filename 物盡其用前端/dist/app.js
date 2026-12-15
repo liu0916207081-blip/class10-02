@@ -35225,11 +35225,15 @@ async function perform(action, el) {
           }
         });
         break;
-      case "loan-cancel":
-        await repo.cancelLoan(id);
+      case "loan-cancel": {
+        const cancelRequest = repo.cancelLoan(id);
+        render();
+        showToast("\u6B63\u5728\u53D6\u6D88\u501F\u7528\u8ACB\u6C42\u2026");
+        await cancelRequest;
         render();
         showToast("\u501F\u7528\u8ACB\u6C42\u5DF2\u53D6\u6D88\uFF0C\u5DF2\u5F9E\u501F\u9084\u7BA1\u7406\u79FB\u9664\u3002");
         break;
+      }
       case "loan-request-cancel":
         askConfirm("\u501F\u7528\u5DF2\u958B\u59CB\uFF1B\u96D9\u65B9\u90FD\u540C\u610F\u5F8C\u624D\u6703\u53D6\u6D88\u4E26\u8A18\u9304\u53D6\u6D88\u6642\u9593\u3002\u9001\u51FA\u4F60\u7684\u53D6\u6D88\u78BA\u8A8D\uFF1F", async () => {
           try {
