@@ -186,7 +186,7 @@ export class FirestoreRepository extends MockRepository {
   async #persistDiff(before, after) {
     const batch = writeBatch(this.db);
     let writes = 0;
-    const syncCollection = (name, oldRows, newRows, transform = (row) => row) => {
+    const syncCollection = (name, oldRows, newRows, transform = (row) => row, updateTransform = (row) => without(row, ["id", "createdAt"])) => {
       const oldMap = compareById(oldRows);
       const newMap = compareById(newRows);
       for (const [id] of oldMap) if (!newMap.has(id)) { batch.delete(doc(this.db, name, id)); writes += 1; }
@@ -194,7 +194,7 @@ export class FirestoreRepository extends MockRepository {
         if (!oldMap.has(id) || stable(oldMap.get(id)) !== stable(row)) {
           const ref = doc(this.db, name, id);
           if (!oldMap.has(id)) batch.set(ref, { ...transform(row), createdAt: serverTimestamp() });
-          else batch.set(ref, without(row, ["id", "createdAt"]), { merge: true });
+          else batch.set(ref, updateTransform(row), { merge: true });
           writes += 1;
         }
       }
@@ -205,6 +205,10 @@ export class FirestoreRepository extends MockRepository {
     syncCollection("loans", before.loans, after.loans, (row) => ({
       ...row,
       startAt: serverTimestamp(),
+      dueAt: Timestamp.fromDate(new Date(row.dueAt)),
+    }), (row) => ({
+      ...without(row, ["id", "createdAt"]),
+      startAt: Timestamp.fromDate(new Date(row.startAt)),
       dueAt: Timestamp.fromDate(new Date(row.dueAt)),
     }));
     syncCollection("reviews", before.reviews, after.reviews);
