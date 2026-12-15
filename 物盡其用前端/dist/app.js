@@ -34760,7 +34760,7 @@ function listingActions(x2, userId, reviews) {
   return b2.join("") || `<button class="text-button" data-action="listing-detail" data-id="${x2.id}">\u67E5\u770B</button>`;
 }
 function loansView(state2, filter = "active") {
-  const all = state2.loans.filter((x2) => x2.lenderId === state2.user.id || x2.borrowerId === state2.user.id);
+  const all = state2.loans.filter((x2) => (x2.lenderId === state2.user.id || x2.borrowerId === state2.user.id) && x2.status !== "loan_cancelled");
   const relevant = all.filter((x2) => {
     const s = getLoanDisplayStatus(x2);
     if (filter === "active") return ["active", "overdue", "return_pending_confirmation"].includes(s);
@@ -34769,7 +34769,7 @@ function loansView(state2, filter = "active") {
     if (filter === "cancelled") return s === "loan_cancelled";
     return true;
   });
-  const tabs = [["active", "\u9032\u884C\u4E2D"], ["requested", "\u5F85\u78BA\u8A8D"], ["returned", "\u5DF2\u6B78\u9084"], ["cancelled", "\u5DF2\u53D6\u6D88"]];
+  const tabs = [["active", "\u9032\u884C\u4E2D"], ["requested", "\u5F85\u78BA\u8A8D"], ["returned", "\u5DF2\u6B78\u9084"]];
   const summary = all.filter((x2) => x2.status === "active").map(getLoanDisplayStatus);
   return `${pageHeading("LOAN TRACKER", "\u501F\u9084<em>\u6709\u7D00\u9304</em>", "\u67E5\u770B\u501F\u7528\u7D00\u9304\u8207\u671F\u9650")}${summary.includes("overdue") ? `<div class="notice">\u23F0 \u4F60\u6709\u903E\u671F\u4E2D\u7684\u501F\u9084\u7D00\u9304\uFF0C\u8ACB\u5118\u5FEB\u8207\u5C0D\u65B9\u806F\u7E6B\u4E26\u78BA\u8A8D\u6B78\u9084\u3002</div>` : ""}<div class="tabs">${tabs.map(([v2, l2]) => `<button class="tab ${filter === v2 ? "active" : ""}" data-action="loan-tab" data-value="${v2}">${l2}${v2 === "requested" && all.filter((x2) => x2.status === "requested" && x2.lenderId === state2.user.id).length ? ` \xB7 ${all.filter((x2) => x2.status === "requested" && x2.lenderId === state2.user.id).length}` : ""}</button>`).join("")}</div><div class="loan-grid">${relevant.length ? relevant.map((x2) => loanCard(x2, state2)).join("") : empty("\u21C4", "\u76EE\u524D\u6C92\u6709\u501F\u9084\u7D00\u9304", filter === "requested" ? "\u65B0\u7684\u501F\u7528\u8ACB\u6C42\u6703\u986F\u793A\u5728\u9019\u88E1\u3002" : "\u63A2\u7D22\u501F\u51FA\u7269\u54C1\uFF0C\u958B\u59CB\u4E00\u6BB5\u5B89\u5FC3\u7684\u501F\u7528\u4EA4\u6D41\u3002", `<button class="soft-button" data-view="explore">\u63A2\u7D22\u501F\u51FA\u7269\u54C1</button>`)}</div>`;
 }
@@ -35230,7 +35230,7 @@ async function perform(action, el) {
           try {
             await repo.cancelLoan(id);
             render();
-            showToast("\u5DF2\u53D6\u6D88\u501F\u7528\u8ACB\u6C42\u3002");
+            showToast("\u501F\u7528\u8ACB\u6C42\u5DF2\u53D6\u6D88\uFF0C\u5DF2\u5F9E\u501F\u9084\u7BA1\u7406\u79FB\u9664\u3002");
           } catch (e2) {
             showToast(e2.message);
           }
