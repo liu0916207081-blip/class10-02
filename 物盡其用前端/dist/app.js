@@ -34715,17 +34715,25 @@ function empty(icon, title, copy, action = "") {
 function loginView(realGoogleEnabled = false, error = "") {
   return `<section class="login-screen"><div class="login-card"><a class="brand login-brand" href="#"><span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M7 23C7 12 14 6 26 5c-.6 12-6.5 20-17 20"/><path d="M6 27c4-7 9-11 16-15"/></svg></span><span><b>\u7269\u76E1\u5176\u7528</b><small>GOOD THINGS, AGAIN</small></span></a><div class="eyebrow">A COMMUNITY CIRCULAR MARKET</div><h1>\u63A2\u7D22<em>\u597D\u7269</em></h1><p>\u5206\u4EAB\u3001\u4EA4\u63DB\u3001\u501F\u7528\uFF0C\u8B93\u597D\u7269\u518D\u6D41\u901A</p>${realGoogleEnabled ? `<div class="notice">\u4F7F\u7528 Google \u5E33\u6236\u767B\u5165\u3002\u767B\u5165\u5F8C\u7684\u7269\u54C1\u8207\u4EA4\u6D41\u8CC7\u6599\u76EE\u524D\u4ECD\u662F\u6B64\u700F\u89BD\u5668\u4E2D\u7684\u5C55\u793A\u8CC7\u6599\u3002</div><button class="google-login-button" data-action="google-login"><svg aria-hidden="true" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.7-3.6-11.3-8.4H5.9v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.7 27.7a12 12 0 0 1 0-7.5v-5.3H5.9a20 20 0 0 0 0 18.1z"/><path fill="#EA4335" d="M24 11.8c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 5.7 29.5 4 24 4A20 20 0 0 0 5.9 14.9l6.8 5.3c1.6-4.8 6-8.4 11.3-8.4z"/></svg>\u4F7F\u7528 Google \u5E33\u6236\u767B\u5165</button><div class="login-error" role="alert">${escapeHtml(error)}</div>` : `<div class="notice">Firebase \u5C1A\u672A\u8A2D\u5B9A\u3002\u4F60\u53EF\u4EE5\u5148\u4F7F\u7528\u672C\u6A5F\u5C55\u793A\u5E33\u6236\u6E2C\u8A66\u64CD\u4F5C\u6D41\u7A0B\u3002</div><div class="login-personas">${[["u_lin", "\u6797\u73EE\u7504", "\u4E00\u822C\u6703\u54E1"], ["u_chen", "\u9673\u540C\u5B78", "\u520A\u767B\u8005"], ["u_hsu", "\u8A31\u540C\u5B78", "\u793E\u7FA4\u6703\u54E1"], ["u_wang", "\u738B\u540C\u5B78", "\u501F\u51FA\u6703\u54E1"]].map(([id, name4, role]) => `<button data-action="login-as" data-id="${id}"><span class="mini-avatar">${name4[0]}</span><span><b>${name4}</b><small>${role}</small></span><strong>\u2192</strong></button>`).join("")}</div>`}<small class="login-footnote">${realGoogleEnabled ? "\u767B\u5165\u7531 Firebase Authentication \u9A57\u8B49\uFF1B\u672C\u5C55\u793A\u7248\u7684\u520A\u767B\u8207\u793E\u7FA4\u8CC7\u6599\u4ECD\u5B58\u5728\u672C\u6A5F\u700F\u89BD\u5668\u3002" : "\u9019\u4E9B\u5E33\u6236\u53EA\u7528\u65BC\u672C\u6A5F\u64CD\u4F5C\u5C55\u793A\uFF0C\u4E0D\u6703\u9023\u7DDA Google\uFF0C\u4E5F\u4E0D\u6703\u5EFA\u7ACB\u771F\u5BE6\u5E33\u6236\u3002"}</small></div></section>`;
 }
+function exploreListings(state2, filters = {}) {
+  const publicListings = state2.listings.filter((x2) => x2.status !== "draft" && x2.status !== "completed");
+  return publicListings.filter((x2) => {
+    const q = (filters.query || "").toLocaleLowerCase().trim();
+    const matches = !q || `${x2.title} ${x2.description}`.toLocaleLowerCase().includes(q);
+    return matches && (!filters.community || filters.community === "all" || x2.communityId === filters.community) && (!filters.category || filters.category === "all" || x2.category === filters.category) && (!filters.type || filters.type === "all" || x2.offerType === filters.type) && (!filters.status || filters.status === "all" || x2.status === filters.status);
+  }).sort((a, b2) => b2.createdAt.localeCompare(a.createdAt));
+}
+function exploreResultsView(state2, filters = {}) {
+  const items = exploreListings(state2, filters);
+  return items.length ? items.map((x2) => listingCard(x2, state2)).join("") : empty("\u2315", "\u6C92\u6709\u627E\u5230\u7B26\u5408\u7684\u7269\u54C1", "\u8ABF\u6574\u641C\u5C0B\u689D\u4EF6\u6216\u770B\u770B\u5176\u4ED6\u793E\u7FA4\u3002");
+}
 function exploreView(state2, filters = {}) {
   const communities = state2.communities;
   const publicListings = state2.listings.filter((x2) => x2.status !== "draft" && x2.status !== "completed");
   const cats = [...new Set(publicListings.map((x2) => x2.category))].sort();
-  const items = publicListings.filter((x2) => {
-    const q = (filters.query || "").toLowerCase().trim();
-    const matches = !q || `${x2.title} ${x2.description}`.toLowerCase().includes(q);
-    return matches && (!filters.community || filters.community === "all" || x2.communityId === filters.community) && (!filters.category || filters.category === "all" || x2.category === filters.category) && (!filters.type || filters.type === "all" || x2.offerType === filters.type) && (!filters.status || filters.status === "all" || x2.status === filters.status);
-  }).sort((a, b2) => b2.createdAt.localeCompare(a.createdAt));
+  const items = exploreListings(state2, filters);
   const chosen = communities.find((x2) => x2.id === filters.community);
-  return `${pageHeading("\u793E\u7FA4\u5FAA\u74B0\u5E02\u96C6", "\u63A2\u7D22<em>\u597D\u7269</em>", "\u6821\u5712\u793E\u7FA4\u597D\u7269\u4EA4\u6D41", `<button class="primary-button" data-action="new-listing"><span>\uFF0B</span><span class="desktop-only">\u520A\u767B\u4E00\u4EF6\u597D\u7269</span><span class="mobile-only">\u520A\u767B</span></button>`)}<section class="hero-banner"><div class="hero-copy"><div class="eyebrow">GOOD THINGS, AGAIN</div><h2>${chosen ? escapeHtml(chosen.name) : "\u5206\u4EAB\u597D\u7269"}</h2><p>${chosen ? escapeHtml(chosen.description) : "\u8D08\u9001\u3001\u4EA4\u63DB\u3001\u501F\u7528"}</p></div><div class="hero-art" aria-hidden="true">${chosen?.icon || "\u2667"}</div></section><div class="explore-toolbar"><label class="search-box"><span>\u2315</span><input id="listingSearch" type="search" placeholder="\u641C\u5C0B\u7269\u54C1\u540D\u7A31\u6216\u63CF\u8FF0" value="${escapeHtml(filters.query || "")}" aria-label="\u641C\u5C0B\u7269\u54C1\u540D\u7A31\u6216\u63CF\u8FF0"></label><label class="filter-select"><span>\u25C9</span><select id="communityFilter" aria-label="\u4F9D\u793E\u7FA4\u7BE9\u9078"><option value="all">\u6240\u6709\u793E\u7FA4</option>${communities.map((c) => `<option value="${c.id}" ${filters.community === c.id ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}</select></label><label class="filter-select"><span>\u25A6</span><select id="categoryFilter" aria-label="\u4F9D\u5206\u985E\u7BE9\u9078"><option value="all">\u6240\u6709\u5206\u985E</option>${cats.map((c) => `<option ${filters.category === c ? "selected" : ""} value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}</select></label><label class="filter-select"><span>\u2195</span><select id="statusFilter" aria-label="\u4F9D\u72C0\u614B\u7BE9\u9078"><option value="all">\u6240\u6709\u72C0\u614B</option>${["available", "reserved", "cancelled"].map((s) => `<option value="${s}" ${filters.status === s ? "selected" : ""}>${statusLabel[s]}</option>`).join("")}</select></label></div><div class="filter-row"><div class="chip-row" role="group" aria-label="\u4EA4\u6D41\u65B9\u5F0F\u7BE9\u9078">${[["all", "\u5168\u90E8\u65B9\u5F0F"], ["give", "\u514D\u8CBB\u8D08\u9001"], ["exchange", "\u4EA4\u63DB\u597D\u7269"], ["sale", "\u4F4E\u50F9\u8B93\u51FA"], ["loan", "\u501F\u51FA"]].map(([v2, l2]) => `<button class="filter-chip ${(filters.type || "all") === v2 ? "active" : ""}" data-action="type-filter" data-value="${v2}">${l2}</button>`).join("")}</div><span class="result-count">\u627E\u5230 ${items.length} \u4EF6\u7269\u54C1</span></div><div class="listing-grid">${items.length ? items.map((x2) => listingCard(x2, state2)).join("") : empty("\u2315", "\u6C92\u6709\u627E\u5230\u7B26\u5408\u7684\u7269\u54C1", "\u8ABF\u6574\u641C\u5C0B\u689D\u4EF6\u6216\u770B\u770B\u5176\u4ED6\u793E\u7FA4\u3002")}</div><div class="pagination-note">\u76EE\u524D\u986F\u793A\u5168\u90E8 ${items.length} \u7B46\u6A21\u64EC\u520A\u767B</div>`;
+  return `${pageHeading("\u793E\u7FA4\u5FAA\u74B0\u5E02\u96C6", "\u63A2\u7D22<em>\u597D\u7269</em>", "\u6821\u5712\u793E\u7FA4\u597D\u7269\u4EA4\u6D41", `<button class="primary-button" data-action="new-listing"><span>\uFF0B</span><span class="desktop-only">\u520A\u767B\u4E00\u4EF6\u597D\u7269</span><span class="mobile-only">\u520A\u767B</span></button>`)}<section class="hero-banner"><div class="hero-copy"><div class="eyebrow">GOOD THINGS, AGAIN</div><h2>${chosen ? escapeHtml(chosen.name) : "\u5206\u4EAB\u597D\u7269"}</h2><p>${chosen ? escapeHtml(chosen.description) : "\u8D08\u9001\u3001\u4EA4\u63DB\u3001\u501F\u7528"}</p></div><div class="hero-art" aria-hidden="true">${chosen?.icon || "\u2667"}</div></section><div class="explore-toolbar"><label class="search-box"><span>\u2315</span><input id="listingSearch" type="search" placeholder="\u641C\u5C0B\u7269\u54C1\u540D\u7A31\u6216\u63CF\u8FF0" value="${escapeHtml(filters.query || "")}" aria-label="\u641C\u5C0B\u7269\u54C1\u540D\u7A31\u6216\u63CF\u8FF0"></label><label class="filter-select"><span>\u25C9</span><select id="communityFilter" aria-label="\u4F9D\u793E\u7FA4\u7BE9\u9078"><option value="all">\u6240\u6709\u793E\u7FA4</option>${communities.map((c) => `<option value="${c.id}" ${filters.community === c.id ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}</select></label><label class="filter-select"><span>\u25A6</span><select id="categoryFilter" aria-label="\u4F9D\u5206\u985E\u7BE9\u9078"><option value="all">\u6240\u6709\u5206\u985E</option>${cats.map((c) => `<option ${filters.category === c ? "selected" : ""} value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}</select></label><label class="filter-select"><span>\u2195</span><select id="statusFilter" aria-label="\u4F9D\u72C0\u614B\u7BE9\u9078"><option value="all">\u6240\u6709\u72C0\u614B</option>${["available", "reserved", "cancelled"].map((s) => `<option value="${s}" ${filters.status === s ? "selected" : ""}>${statusLabel[s]}</option>`).join("")}</select></label></div><div class="filter-row"><div class="chip-row" role="group" aria-label="\u4EA4\u6D41\u65B9\u5F0F\u7BE9\u9078">${[["all", "\u5168\u90E8\u65B9\u5F0F"], ["give", "\u514D\u8CBB\u8D08\u9001"], ["exchange", "\u4EA4\u63DB\u597D\u7269"], ["sale", "\u4F4E\u50F9\u8B93\u51FA"], ["loan", "\u501F\u51FA"]].map(([v2, l2]) => `<button class="filter-chip ${(filters.type || "all") === v2 ? "active" : ""}" data-action="type-filter" data-value="${v2}">${l2}</button>`).join("")}</div><span class="result-count" id="listingResultCount" aria-live="polite">\u627E\u5230 ${items.length} \u4EF6\u7269\u54C1</span></div><div class="listing-grid" id="listingResults">${exploreResultsView(state2, filters)}</div><div class="pagination-note" id="listingPaginationNote">\u76EE\u524D\u986F\u793A\u5168\u90E8 ${items.length} \u7B46\u6A21\u64EC\u520A\u767B</div>`;
 }
 function communityView(state2, selectedCommunityId2 = "") {
   const mine = state2.communities.filter((community) => community.members.includes(state2.user.id));
@@ -35401,19 +35409,24 @@ document.addEventListener("keydown", (e2) => {
     perform("open-community-listings", e2.target);
   }
 });
+function updateExploreSearch(value) {
+  exploreFilters.query = value;
+  if (view !== "explore") return;
+  const s = state(), items = exploreListings(s, exploreFilters);
+  const count = document.querySelector("#listingResultCount"), results = document.querySelector("#listingResults"), note = document.querySelector("#listingPaginationNote");
+  if (count) count.textContent = `\u627E\u5230 ${items.length} \u4EF6\u7269\u54C1`;
+  if (results) results.innerHTML = exploreResultsView(s, exploreFilters);
+  if (note) note.textContent = `\u76EE\u524D\u986F\u793A\u5168\u90E8 ${items.length} \u7B46\u6A21\u64EC\u520A\u767B`;
+}
 document.addEventListener("input", (e2) => {
-  if (e2.target.id === "listingSearch" && !e2.isComposing) {
-    exploreFilters.query = e2.target.value;
-    const pos = e2.target.selectionStart;
-    render();
-    const input = document.querySelector("#listingSearch");
-    input?.focus();
-    input?.setSelectionRange(pos, pos);
-  }
+  if (e2.target.id === "listingSearch" && !e2.isComposing) updateExploreSearch(e2.target.value);
   if (e2.target.id === "conversationSearch") {
     const q = e2.target.value.toLowerCase();
     document.querySelectorAll(".conversation-item").forEach((x2) => x2.hidden = !x2.textContent.toLowerCase().includes(q));
   }
+});
+document.addEventListener("compositionend", (e2) => {
+  if (e2.target.id === "listingSearch") updateExploreSearch(e2.target.value);
 });
 document.addEventListener("change", (e2) => {
   const map = { communityFilter: "community", categoryFilter: "category", statusFilter: "status" };
@@ -35815,7 +35828,7 @@ initializeAuthentication();
   SPDX-License-Identifier: Apache-2.0
   *)
   (** @license
-
+  
    Copyright The Closure Library Authors.
    SPDX-License-Identifier: Apache-2.0
   *)
